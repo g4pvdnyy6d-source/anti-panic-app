@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資守護神</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f0f4f8; }
+        .card { background: white; padding: 20px; border-radius: 15px; shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        input { width: 80%; padding: 10px; margin: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button { background: #ff4757; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 18px; width: 100%; }
+        #timer-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 100; padding-top: 50px; }
+        .quote { font-style: italic; color: #555; margin: 20px; min-height: 80px; }
+        .sale-msg { color: #2ed573; font-weight: bold; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>資産状況</h2>
+        <input type="number" id="cost" placeholder="投資元本 (円)" oninput="calc()">
+        <input type="number" id="value" placeholder="現在の評価額 (円)" oninput="calc()">
+        <p id="result" class="sale-msg">数字を入力してください</p>
+    </div>
+
+    <button onclick="startPanic()">狼狽売りしそう…</button>
+
+    <div id="timer-screen">
+        <h1>深呼吸してください</h1>
+        <div id="timer" style="font-size: 48px; font-weight: bold;">03:00</div>
+        <div id="quote-display" class="quote"></div>
+        <p>タイマー終了まで売却禁止です</p>
+        <button id="close-btn" onclick="stopPanic()" style="display:none; background:#2ed573;">冷静になりました</button>
+    </div>
+
+    <script>
+        const quotes = ["「他人が恐れている時に強欲であれ」","「航路を守れ」","「株価が下がっても株数は減らない」"];
+        
+        function calc() {
+            let cost = document.getElementById('cost').value;
+            let val = document.getElementById('value').value;
+            if(cost && val) {
+                let diff = val - cost;
+                if(diff < 0) {
+                    let rate = Math.abs((diff/cost)*100).toFixed(1);
+                    document.getElementById('result').innerText = `✨ 将来への ${rate}% 割引セール中！ ✨`;
+                } else {
+                    document.getElementById('result').innerText = "順調に航海中";
+                }
+            }
+        }
+
+        let timeLeft = 180;
+        function startPanic() {
+            document.getElementById('timer-screen').style.display = 'block';
+            updateQuote();
+            let timerId = setInterval(() => {
+                timeLeft--;
+                let min = Math.floor(timeLeft / 60);
+                let sec = timeLeft % 60;
+                document.getElementById('timer').innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+                if(timeLeft % 30 == 0) updateQuote();
+                if(timeLeft <= 0) {
+                    clearInterval(timerId);
+                    document.getElementById('close-btn').style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        function updateQuote() {
+            document.getElementById('quote-display').innerText = quotes[Math.floor(Math.random()*quotes.length)];
+        }
+
+        function stopPanic() {
+            document.getElementById('timer-screen').style.display = 'none';
+            timeLeft = 180;
+        }
+    </script>
+</body>
+</html>
